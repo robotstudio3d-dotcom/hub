@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#c8a96e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MC Hub">
+<link rel="manifest" href="manifest.json">
+<title>MC // Production Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--surface:#111;--surface2:#161616;--border:#1e1e1e;--accent:#c8a96e;--accent2:#e8c87e;--text:#e8e4dc;--muted:#555;--dim:#333;--danger:#c0392b;--rs:#2980b9;--green:#27ae60}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;padding-top:env(safe-area-inset-top)}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.6}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:20px 16px 100px}
+
+/* INSTALL BANNER */
+.install-banner{display:none;background:var(--surface);border:1px solid var(--accent);padding:12px 16px;margin-bottom:20px;align-items:center;gap:12px}
+.install-banner.show{display:flex}
+.install-txt{font-family:'DM Mono',monospace;font-size:11px;color:var(--text);letter-spacing:1px;flex:1;line-height:1.5}
+.install-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;border:none;background:var(--accent);color:var(--bg);cursor:pointer;flex-shrink:0;font-weight:500}
+
+/* NOTIF BANNER */
+.notif-banner{display:none;background:var(--surface);border:1px solid var(--dim);border-left:3px solid var(--rs);padding:12px 16px;margin-bottom:20px;align-items:center;gap:12px}
+.notif-banner.show{display:flex}
+.notif-txt{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;flex:1;line-height:1.5}
+.notif-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;border:1px solid var(--rs);background:transparent;color:var(--rs);cursor:pointer;flex-shrink:0}
+
+/* ALARM */
+.alarm-banner{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--dim);border-left:3px solid var(--accent);padding:12px 16px;margin-bottom:24px}
+.alarm-time{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);letter-spacing:2px;line-height:1;flex-shrink:0}
+.alarm-info{flex:1;min-width:0}
+.alarm-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.alarm-msg{font-size:12px;color:var(--text);font-weight:300;font-style:italic;line-height:1.4}
+.alarm-countdown{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;flex-shrink:0;text-align:right}
+
+/* HEADER */
+header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--dim)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:4px;color:var(--muted)}
+.sub-logo{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+.date-block{text-align:right}
+.date-day{font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:1;color:var(--accent);letter-spacing:2px}
+.date-full{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.week-dots{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
+.wd{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.wd.active{background:var(--accent)}
+.wd.past{background:var(--muted)}
+
+.motto{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;line-height:1.5}
+.motto span{color:var(--accent)}
+
+/* DAY TABS */
+.day-tabs{display:flex;gap:3px;margin-bottom:20px;overflow-x:auto;padding-bottom:2px}
+.day-tabs::-webkit-scrollbar{display:none}
+.dtab{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:6px 10px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;text-transform:uppercase;flex-shrink:0}
+.dtab.active{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.06)}
+
+/* RS COUNTER */
+.rs-bar{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);margin-bottom:20px;overflow:hidden}
+.rs-left{padding:12px 16px;border-right:1px solid var(--border);flex-shrink:0}
+.rs-title{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--rs);text-transform:uppercase;margin-bottom:2px}
+.rs-num{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--accent);line-height:1;letter-spacing:2px}
+.rs-goal{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)}
+.rs-dots{display:flex;gap:8px;padding:12px 14px;align-items:center;flex:1}
+.rsd{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.rsd.done{background:var(--rs);border-color:var(--rs);color:#fff}
+.rs-add{margin-left:auto;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--border);padding:5px 10px;cursor:pointer;transition:all .15s;margin-right:12px;flex-shrink:0}
+.rs-add:hover{border-color:var(--rs);color:var(--rs)}
+
+/* RS FLOW */
+.rs-flow{background:var(--surface);border:1px solid var(--border);margin-bottom:20px}
+.rs-flow-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;user-select:none}
+.rs-flow-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--rs);text-transform:uppercase}
+.rs-flow-tog{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.rs-flow-body{padding:16px;display:none;border-top:1px solid var(--border)}
+.rs-flow-body.open{display:block}
+.rs-steps{list-style:none;display:flex;flex-direction:column}
+.rs-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;align-items:flex-start}
+.rs-step:last-child{border-bottom:none}
+.rs-step.done{opacity:.35}
+.rs-step.done .rs-step-text{text-decoration:line-through}
+.rs-snum{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--dim);line-height:1;flex-shrink:0;width:22px;margin-top:1px}
+.rs-step.done .rs-snum{color:var(--rs)}
+.rs-scontent{flex:1}
+.rs-step-text{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.rs-step-sub{font-size:11px;color:var(--muted);font-weight:300;line-height:1.4}
+.rs-step-tool{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--rs);text-transform:uppercase;margin-top:3px}
+.rs-scheck{width:15px;height:15px;border:1px solid var(--dim);border-radius:2px;flex-shrink:0;margin-top:3px;display:flex;align-items:center;justify-content:center}
+.rs-step.done .rs-scheck{background:var(--rs);border-color:var(--rs)}
+.rs-step.done .rs-scheck::after{content:'✓';font-size:9px;color:#fff;font-weight:bold}
+.rs-reset-btn{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 0;margin-top:10px;display:block}
+
+/* SECTION LABEL */
+.sec-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;padding-left:2px}
+
+/* BLOCKS */
+.blocks{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.time-block{background:var(--surface);border:1px solid var(--border);padding:16px;position:relative;overflow:hidden}
+.time-block::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.time-block.mattina::before{background:var(--accent)}
+.time-block.pomeriggio::before{background:var(--accent2)}
+.time-block.notte::before{background:#4a4a6a}
+.block-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.block-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
+.block-time{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--text);letter-spacing:1px;line-height:1}
+.block-proj{display:inline-flex;align-items:center;gap:5px;margin-bottom:10px}
+.pdot{width:5px;height:5px;border-radius:50%}
+.pname{font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.task-list{list-style:none}
+.task-item{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.task-item:last-child{border-bottom:none}
+.task-item.done{opacity:.3}
+.task-item.done .task-text{text-decoration:line-through}
+.task-check{width:13px;height:13px;border:1px solid var(--dim);border-radius:2px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center}
+.task-item.done .task-check{background:var(--accent);border-color:var(--accent)}
+.task-item.done .task-check::after{content:'✓';font-size:8px;color:var(--bg);font-weight:bold}
+.task-text{font-size:12px;line-height:1.4;color:var(--text);font-weight:300;flex:1}
+.task-dur{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);flex-shrink:0;margin-top:3px}
+
+/* PAUSA */
+.pausa{background:var(--surface);border:1px solid var(--border);padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;opacity:.5}
+.pausa-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.pausa-time{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--muted);letter-spacing:1px}
+
+/* TIMER */
+.timer-box{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap}
+.timer-disp{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--accent);letter-spacing:2px;min-width:90px}
+.timer-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.timer-ctrls{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px 12px;border:1px solid var(--dim);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
+.btn.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+/* PROGRESS */
+.prog-section{margin-bottom:28px}
+.prog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.prog-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.prog-pct{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent)}
+.prog-rows{display:flex;flex-direction:column;gap:8px}
+.proj-row{display:grid;grid-template-columns:120px 1fr 34px;align-items:center;gap:10px}
+.proj-label{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj-track{height:3px;background:var(--border);border-radius:2px;overflow:hidden;cursor:pointer}
+.proj-fill{height:100%;border-radius:2px;transition:width .8s}
+.proj-pct{font-family:'DM Mono',monospace;font-size:9px;text-align:right}
+
+/* RULE */
+.rule-box{background:var(--surface);border:1px solid var(--dim);border-left:3px solid var(--accent);padding:12px 16px;margin-bottom:28px}
+.rule-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.rule-txt{font-size:12px;font-weight:300;line-height:1.6;font-style:italic}
+
+/* FOOTER RULES */
+.foot-rules{border-top:1px solid var(--border);padding-top:20px;display:flex;flex-direction:column;gap:12px}
+.frule{display:flex;gap:10px}
+.frule-num{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--dim);line-height:1;flex-shrink:0}
+.frule-txt{font-size:11px;color:var(--muted);line-height:1.5;padding-top:2px}
+
+.reset-btn{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);background:none;border:none;cursor:pointer}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.time-block{animation:fadeIn .3s ease both}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INSTALL PROMPT -->
+  <div class="install-banner" id="installBanner">
+    <span class="install-txt">Installa l'app sul tuo telefono per accesso rapido e notifiche</span>
+    <button class="install-btn" id="installBtn">Installa</button>
+  </div>
+
+  <!-- NOTIFICHE -->
+  <div class="notif-banner" id="notifBanner">
+    <span class="notif-txt">Attiva le notifiche per ricevere la sveglia delle 09:20 e il promemoria delle 14:00</span>
+    <button class="notif-btn" onclick="requestNotif()">Attiva</button>
+  </div>
+
+  <!-- ALARM -->
+  <div class="alarm-banner">
+    <div class="alarm-time">09:20</div>
+    <div class="alarm-info">
+      <div class="alarm-label">Sveglia rientro</div>
+      <div class="alarm-msg" id="alarmMsg"></div>
+    </div>
+    <div class="alarm-countdown" id="alarmCd"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <div class="logo">MC // PRODUCTION DAY</div>
+      <div class="sub-logo">ROBOTSTUDIO — FRANCOFONTE</div>
+    </div>
+    <div class="date-block">
+      <div class="date-day" id="dayName"></div>
+      <div class="date-full" id="dateStr"></div>
+      <div class="week-dots" id="weekDots"></div>
+    </div>
+  </header>
+
+  <div class="motto" id="motto"></div>
+  <div class="day-tabs" id="dayTabs"></div>
+
+  <!-- RS COUNTER -->
+  <div class="rs-bar">
+    <div class="rs-left">
+      <div class="rs-title">Robot Stories · Oggi</div>
+      <div class="rs-num" id="rsNum">0</div>
+      <div class="rs-goal">/ 3 episodi</div>
+    </div>
+    <div class="rs-dots" id="rsDots"></div>
+    <button class="rs-add" onclick="addEpisode()">+ episodio</button>
+  </div>
+
+  <!-- RS FLOW -->
+  <div class="rs-flow">
+    <div class="rs-flow-head" onclick="toggleFlow()">
+      <span class="rs-flow-title">▸ Flusso per episodio</span>
+      <span class="rs-flow-tog" id="flowTog">Apri ↓</span>
+    </div>
+    <div class="rs-flow-body" id="flowBody">
+      <ul class="rs-steps" id="rsSteps"></ul>
+      <button class="rs-reset-btn" onclick="resetFlow()">↺ Reset checklist</button>
+    </div>
+  </div>
+
+  <!-- MATTINA -->
+  <div class="sec-label">Mattina — 09:30 → 13:00</div>
+  <div class="blocks" id="gridMattina"></div>
+
+  <!-- PAUSA -->
+  <div class="pausa">
+    <div class="pausa-label">Pausa Pranzo</div>
+    <div class="pausa-time">13:00 — 14:00</div>
+    <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-left:auto">stacca davvero</div>
+  </div>
+
+  <!-- POMERIGGIO -->
+  <div class="sec-label">Pomeriggio — 14:00 → 18:00</div>
+  <div class="blocks" id="gridPomeriggio"></div>
+
+  <!-- NOTTE -->
+  <div class="sec-label" style="margin-top:8px">Notte — 21:00 → 23:00</div>
+  <div class="blocks" id="gridNotte"></div>
+
+  <!-- TIMER -->
+  <div class="timer-box" style="margin-top:20px">
+    <div><div class="timer-lbl">Focus Timer</div><div class="timer-disp" id="timerDisp">25:00</div></div>
+    <div class="timer-ctrls">
+      <button class="btn" id="timerBtn" onclick="toggleTimer()">Start</button>
+      <button class="btn" onclick="resetTimer()">Reset</button>
+      <button class="btn" onclick="setTimer(25)">25'</button>
+      <button class="btn" onclick="setTimer(50)">50'</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="prog-section">
+    <div class="prog-head">
+      <span class="prog-title">Avanzamento Progetti</span>
+      <span class="prog-pct" id="avgPct">0%</span>
+    </div>
+    <div class="prog-rows" id="progBars"></div>
+    <div style="text-align:right;margin-top:6px"><button class="reset-btn" onclick="resetProg()">↺ reset</button></div>
+  </div>
+
+  <!-- RULE -->
+  <div class="rule-box">
+    <div class="rule-lbl">Regola del Giorno</div>
+    <div class="rule-txt" id="ruleTxt"></div>
+  </div>
+
+  <div class="foot-rules">
+    <div class="frule"><div class="frule-num">01</div><div class="frule-txt">Alle 09:20 sei già in rientro. Non si tratta. Robot Stories aspetta.</div></div>
+    <div class="frule"><div class="frule-num">02</div><div class="frule-txt">3 episodi = ottimo. 2 = buono. 1 = fatto. 0 = non esiste.</div></div>
+    <div class="frule"><div class="frule-num">03</div><div class="frule-txt">Ogni episodio ha un deliverable fisico: audio + immagine + video caricato.</div></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════
+// DATI
+// ═══════════════════════════════
+const PROJECTS={rs:{name:'Robot Stories',color:'#2980b9'},yt:{name:'YouTube / Upload',color:'#c0392b'},cm:{name:'Cortometraggio',color:'#27ae60'},rc:{name:'Riparti da Capo',color:'#8e44ad'},gj:{name:'Il Grande Giubileo',color:'#d35400'},lib:{name:'Libero / Vario',color:'#555'}};
+const RS_STEPS=[
+  {text:'Genera storia con Claude',sub:'1500 parole + prompt immagine + descrizioni YouTube (16:9 e Shorts) + caption IG',tool:'Claude'},
+  {text:'Genera immagine con Meta AI',sub:'Incolla il prompt → scegli la migliore → salva (statica o animata)',tool:'Meta AI'},
+  {text:'Crea video 16:9 in DaVinci Resolve',sub:'Immagine + audio voce + musica di sottofondo',tool:'DaVinci Resolve'},
+  {text:'Crea video 9:16 Shorts',sub:'Sotto 90 secondi — formato verticale per Shorts e IG Reel',tool:'DaVinci Resolve'},
+  {text:'Esporta entrambi i formati',sub:'Export 16:9 + export 9:16 — controlla qualità prima di caricare',tool:'Export'},
+  {text:'Carica su YouTube',sub:'16:9 come video principale + 9:16 come Short — description già pronta da Claude',tool:'YouTube Studio'},
+];
+const ALARM_MSGS=['Marco Castiglione, regista. Robot Stories ti aspetta.','Gli amici restano. Le storie spariscono se non le fai.','Ogni minuto in più fuori è un task in meno completato.','Tre episodi oggi. Rientra.','I tuoi iscritti crescono. Tu devi esserci.','Francofonte → il mondo. Ma prima: torna alla scrivania.','Il cortometraggio non si finisce da solo. Rientra.'];
+const MOTTOS=['OGNI EPISODIO HA UN <span>DELIVERABLE FISICO</span>','NON HAI APERTO YOUTUBE PRIMA DI <span>COMPLETARE IL BLOCCO</span>','IL FILMMAKER CHE <span>PRODUCE</span> BATTE QUELLO CHE <span>ISPIRA</span>','OGGI: <span>3 EPISODI</span>. INIZIA DAL PRIMO.','FRANCOFONTE → <span>IL MONDO</span>. MA PRIMA: TERMINA IL FILE','QUALITÀ, <span>NON VELOCITÀ</span>. MA LA VELOCITÀ CONTA','10 ISCRITTI IN UNA SETTIMANA. <span>CONTINUA.</span>'];
+const RULES=["L'AI è un amplificatore. Tu pensi. Claude genera. Tu decidi.","Il cortometraggio è quasi finito. 'Quasi' non esiste nel portfolio.","Un episodio pubblicato vale cento scritti nel cassetto.","Robot Stories cresce. Non fermarti proprio adesso.","Procrastinazione creativa = procrastinazione. Aprire YT non è lavorare.","Sei multipotenziale. Oggi hai UN obiettivo: episodi.","La Sicilia non è un limite. È la tua firma. Usala."];
+const DAYS_IT=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+const DAYS_S=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+const DP={0:{mattina:[{project:'rs',label:'09:30 — 11:30',tasks:[{text:'Genera storia #1 con Claude',dur:'30m'},{text:'Meta AI: immagine storia #1',dur:'20m'},{text:'DaVinci: monta 16:9 + 9:16',dur:'50m'},{text:'Export + carica YouTube',dur:'20m'}]},{project:'rs',label:'11:30 — 13:00',tasks:[{text:'Genera storia #2 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'60m'}]}],pomeriggio:[{project:'rs',label:'14:00 — 16:00',tasks:[{text:'Genera storia #3 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'yt',label:'16:00 — 18:00',tasks:[{text:'Pianifica episodi settimana successiva',dur:'45m'},{text:'Rispondi commenti e engagement',dur:'30m'},{text:'Analisi metriche canale',dur:'30m'}]}],notte:[{project:'gj',label:'21:00 — 23:00',tasks:[{text:'Sessione scrittura Grande Giubileo (500 parole)',dur:'60m'},{text:'Note world-building Mechanical Rationalism',dur:'30m'},{text:'Aggiorna struttura narrativa',dur:'30m'}]}]},1:{mattina:[{project:'rs',label:'09:30 — 11:30',tasks:[{text:'Genera storia #1 con Claude',dur:'30m'},{text:'Meta AI: immagine',dur:'20m'},{text:'DaVinci: monta 16:9 + 9:16',dur:'50m'},{text:'Export + carica YouTube',dur:'20m'}]},{project:'cm',label:'11:30 — 13:00',tasks:[{text:'VFX: scena prioritaria del giorno',dur:'60m'},{text:'Rendering e revisione',dur:'30m'}]}],pomeriggio:[{project:'rs',label:'14:00 — 16:00',tasks:[{text:'Genera storia #2 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'cm',label:'16:00 — 18:00',tasks:[{text:'Continua VFX cortometraggio',dur:'60m'},{text:'Color grading: revisione coerenza',dur:'40m'},{text:'Export versione test',dur:'20m'}]}],notte:[{project:'rs',label:'21:00 — 22:30',tasks:[{text:'Prepara outline 3 storie per domani',dur:'60m'},{text:'Rivedi MNL-1.0 per nomi personaggi',dur:'30m'}]}]},2:{mattina:[{project:'rs',label:'09:30 — 11:30',tasks:[{text:'Genera storia #1 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'rs',label:'11:30 — 13:00',tasks:[{text:'Genera storia #2 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'60m'}]}],pomeriggio:[{project:'rc',label:'14:00 — 16:00',tasks:[{text:'Ricerca festival deadline prossime 30gg',dur:'30m'},{text:'Prepara materiali submission',dur:'60m'},{text:'Invia a 2 piattaforme',dur:'30m'}]},{project:'rs',label:'16:00 — 18:00',tasks:[{text:'Genera storia #3 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]}],notte:[{project:'gj',label:'21:00 — 23:00',tasks:[{text:'Sessione scrittura Grande Giubileo',dur:'60m'},{text:'Note conflitto padre-figlio (Umberto Nobili)',dur:'30m'},{text:'Timeline narrativa',dur:'30m'}]}]},3:{mattina:[{project:'rs',label:'09:30 — 11:30',tasks:[{text:'Genera storia #1 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'rs',label:'11:30 — 13:00',tasks:[{text:'Genera storia #2 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'60m'}]}],pomeriggio:[{project:'rs',label:'14:00 — 16:00',tasks:[{text:'Genera storia #3 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'yt',label:'16:00 — 18:00',tasks:[{text:'Upload materiali Precursor su YouTube',dur:'30m'},{text:'Scrivi descrizione completa + chapters',dur:'45m'},{text:'Crea thumbnail cortometraggio',dur:'30m'},{text:'Pianifica contenuti settimana',dur:'15m'}]}],notte:[{project:'lib',label:'21:00 — 23:00',tasks:[{text:'Sessione libera: Grande Giubileo o outline storie',dur:'90m'},{text:'Review settimana: lista deliverable prodotti',dur:'30m'}]}]},4:{mattina:[{project:'rs',label:'09:30 — 11:30',tasks:[{text:'Genera storia #1 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'cm',label:'11:30 — 13:00',tasks:[{text:'Sessione VFX: completa layer aperti',dur:'60m'},{text:'Mix audio: dialogo/musica/effetti',dur:'30m'}]}],pomeriggio:[{project:'rs',label:'14:00 — 16:00',tasks:[{text:'Genera storia #2 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'rc',label:'16:00 — 18:00',tasks:[{text:'Prepara EPK aggiornato',dur:'60m'},{text:'Invia a 2 festival / piattaforme',dur:'30m'},{text:'Verifica stato submission precedenti',dur:'30m'}]}],notte:[{project:'rs',label:'21:00 — 22:30',tasks:[{text:'Outline 3 storie per domani',dur:'60m'},{text:'Aggiorna master document serie',dur:'30m'}]}]},5:{mattina:[{project:'rs',label:'09:30 — 11:30',tasks:[{text:'Genera storia #1 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'rs',label:'11:30 — 13:00',tasks:[{text:'Genera storia #2 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'60m'}]}],pomeriggio:[{project:'rs',label:'14:00 — 16:00',tasks:[{text:'Genera storia #3 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'yt',label:'16:00 — 18:00',tasks:[{text:'Pubblica trailer cortometraggio',dur:'15m'},{text:'Condividi su tutti i social',dur:'30m'},{text:'Analisi metriche settimana',dur:'45m'},{text:'Pianifica prossima settimana',dur:'30m'}]}],notte:[{project:'gj',label:'21:00 — 23:00',tasks:[{text:'Sessione creativa libera',dur:'90m'},{text:'Revisione settimana: cosa hai prodotto?',dur:'30m'}]}]},6:{mattina:[{project:'rs',label:'09:30 — 11:30',tasks:[{text:'Genera storia #1 con Claude',dur:'30m'},{text:'Meta AI + DaVinci + export + upload',dur:'90m'}]},{project:'lib',label:'11:30 — 13:00',tasks:[{text:'Review episodi della settimana',dur:'30m'},{text:'Prepara outline 5 storie settimana prossima',dur:'60m'}]}],pomeriggio:[{project:'rc',label:'14:00 — 16:00',tasks:[{text:'Verifica stato submission',dur:'20m'},{text:'Crea post promo Riparti da Capo',dur:'40m'},{text:'Ricerca distribuzione online (MUBI, FilmFreeway)',dur:'60m'}]},{project:'yt',label:'16:00 — 18:00',tasks:[{text:'Pianifica contenuti YT settimana successiva',dur:'45m'},{text:'Scrivi script video filosofia AI nel cinema',dur:'60m'},{text:'Prepara thumbnail e end screen',dur:'35m'}]}],notte:[{project:'rs',label:'21:00 — 23:00',tasks:[{text:'Piano 3 episodi per lunedì',dur:'60m'},{text:'Aggiorna master document serie',dur:'30m'},{text:'Prepara prompts immagine in anticipo',dur:'30m'}]}]}};
+
+// ═══════════════════════════════
+// STATE
+// ═══════════════════════════════
+let viewDay=new Date().getDay();
+let tSec=25*60,tDur=25*60,tRun=false,tInt=null;
+let deferredPrompt=null;
+
+function getPlan(){try{const s=localStorage.getItem('mc_plan_v3');if(s)return JSON.parse(s);}catch(e){}return JSON.parse(JSON.stringify(DP));}
+function taskKey(d,slot,bi,ti){return`mc_t3_${d}_${slot}_${bi}_${ti}`;}
+function progKey(k){return`mc_p3_${k}`;}
+function rsKey(){return`mc_rs_${new Date().toDateString()}`;}
+function rsFlowKey(){return`mc_rsf_${new Date().toDateString()}`;}
+
+// ═══════════════════════════════
+// PWA INSTALL
+// ═══════════════════════════════
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('installBtn').onclick=async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('installBanner').classList.remove('show');
+};
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+// ═══════════════════════════════
+// NOTIFICHE
+// ═══════════════════════════════
+function initNotif(){
+  if(!('Notification' in window)||!('serviceWorker' in navigator))return;
+  if(Notification.permission==='default'){
+    document.getElementById('notifBanner').classList.add('show');
+  } else if(Notification.permission==='granted'){
+    scheduleNotifications();
+  }
+}
+
+async function requestNotif(){
+  const perm=await Notification.requestPermission();
+  document.getElementById('notifBanner').classList.remove('show');
+  if(perm==='granted') scheduleNotifications();
+}
+
+function scheduleNotifications(){
+  // Controlla ogni minuto se è ora di mandare la notifica
+  const today=new Date().getDay();
+  const msgs920=["Marco Castiglione, regista. Robot Stories ti aspetta.","Gli amici restano. Le storie spariscono se non le fai.","Ogni minuto in più fuori è un task in meno completato.","Tre episodi oggi. Rientra.","I tuoi iscritti crescono. Tu devi esserci.","Francofonte → il mondo. Ma prima: torna alla scrivania.","Il cortometraggio non si finisce da solo. Rientra."];
+  const msgs1400=["Marco Castiglione — regista. Blocco pomeriggio. Inizia.","14:00. Pausa finita. Robot Stories ti aspetta.","Il pomeriggio è tuo. 4 ore. Usale bene.","Storie da completare. Rispondi alla chiamata.","Pomeriggio di produzione. Niente distrazioni.","Marco — è l'ora. Secondo blocco. Via.","4 ore di pomeriggio. Quanti episodi fai?"];
+
+  function checkTime(){
+    const n=new Date();
+    const h=n.getHours(),m=n.getMinutes();
+    const key920=`mc_notif_920_${n.toDateString()}`;
+    const key1400=`mc_notif_1400_${n.toDateString()}`;
+    if(h===9&&m===20&&!localStorage.getItem(key920)){
+      new Notification('⏰ MC // RobotStudio',{body:msgs920[today],icon:'./icon-192.png',vibrate:[300,100,300]});
+      localStorage.setItem(key920,'1');
+    }
+    if(h===14&&m===0&&!localStorage.getItem(key1400)){
+      new Notification('🎬 MC // RobotStudio',{body:msgs1400[today],icon:'./icon-192.png',vibrate:[300,100,300]});
+      localStorage.setItem(key1400,'1');
+    }
+  }
+  setInterval(checkTime,60000);
+  checkTime();
+}
+
+// ═══════════════════════════════
+// ALARM COUNTDOWN
+// ═══════════════════════════════
+function renderAlarm(){
+  const today=new Date().getDay();
+  document.getElementById('alarmMsg').textContent=ALARM_MSGS[today];
+  function tick(){
+    const now=new Date();
+    const alarm=new Date();alarm.setHours(9,20,0,0);
+    const diff=alarm-now;
+    const el=document.getElementById('alarmCd');
+    if(diff<=0){el.innerHTML='<span style="color:var(--danger)">⚠ Rientra ora</span>';return;}
+    const h=Math.floor(diff/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    el.textContent=h>0?`tra ${h}h ${m}m`:`tra ${m} min`;
+  }
+  tick();setInterval(tick,60000);
+}
+
+// ═══════════════════════════════
+// RENDER MAIN
+// ═══════════════════════════════
+function renderAll(){
+  const now=new Date(),today=now.getDay();
+  document.getElementById('dayName').textContent=DAYS_IT[today].toUpperCase();
+  document.getElementById('dateStr').textContent=now.toLocaleDateString('it-IT',{year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+  document.getElementById('motto').innerHTML=MOTTOS[today];
+  document.getElementById('ruleTxt').textContent=RULES[today];
+  const dots=document.getElementById('weekDots');dots.innerHTML='';
+  for(let i=0;i<7;i++){const d=document.createElement('div');d.className='wd'+(i===today?' active':i<today?' past':'');dots.appendChild(d);}
+  renderDayTabs();renderRsCounter();renderRsFlow();renderDayBlocks();renderProgress();
+}
+
+function renderDayTabs(){
+  const el=document.getElementById('dayTabs');el.innerHTML='';
+  DAYS_S.forEach((d,i)=>{const b=document.createElement('button');b.className='dtab'+(i===viewDay?' active':'');b.textContent=d;b.onclick=()=>{viewDay=i;renderDayTabs();renderDayBlocks();};el.appendChild(b);});
+}
+
+function renderDayBlocks(){
+  const plan=getPlan()[viewDay];
+  renderSlot('gridMattina',plan.mattina,'mattina');
+  renderSlot('gridPomeriggio',plan.pomeriggio,'pomeriggio');
+  renderSlot('gridNotte',plan.notte,'notte');
+}
+
+function renderSlot(gridId,blocks,slot){
+  const g=document.getElementById(gridId);g.innerHTML='';
+  blocks.forEach((data,bi)=>{
+    const proj=PROJECTS[data.project]||PROJECTS.lib;
+    const wrap=document.createElement('div');
+    wrap.className=`time-block ${slot==='notte'?'notte':slot==='pomeriggio'?'pomeriggio':'mattina'}`;
+    wrap.style.animationDelay=(bi*0.1+0.1)+'s';
+    const items=data.tasks.map((t,ti)=>{
+      const k=taskKey(viewDay,slot,bi,ti);
+      const done=localStorage.getItem(k)==='1';
+      return`<li class="task-item${done?' done':''}" onclick="toggleTask('${k}',this)"><div class="task-check"></div><span class="task-text">${t.text}</span><span class="task-dur">${t.dur}</span></li>`;
+    }).join('');
+    wrap.innerHTML=`<div class="block-head"><div><div class="block-label">${slot} · blocco ${bi+1}</div><div class="block-time">${data.label}</div></div></div><div class="block-proj"><div class="pdot" style="background:${proj.color}"></div><span class="pname">${proj.name}</span></div><ul class="task-list">${items}</ul>`;
+    g.appendChild(wrap);
+  });
+}
+
+function toggleTask(key,el){const done=el.classList.contains('done');el.classList.toggle('done',!done);localStorage.setItem(key,done?'0':'1');}
+
+// ═══════════════════════════════
+// RS COUNTER
+// ═══════════════════════════════
+function renderRsCounter(){
+  const c=parseInt(localStorage.getItem(rsKey())||'0');
+  document.getElementById('rsNum').textContent=c;
+  const dots=document.getElementById('rsDots');dots.innerHTML='';
+  for(let i=1;i<=3;i++){const d=document.createElement('div');d.className='rsd'+(i<=c?' done':'');d.textContent=i<=c?'✓':i;d.onclick=()=>{localStorage.setItem(rsKey(),i);renderRsCounter();};dots.appendChild(d);}
+}
+function addEpisode(){
+  const c=parseInt(localStorage.getItem(rsKey())||'0');
+  if(c<3){localStorage.setItem(rsKey(),c+1);renderRsCounter();resetFlow();}
+  else alert('🎬 Obiettivo raggiunto! 3 episodi oggi.');
+}
+
+// ═══════════════════════════════
+// RS FLOW
+// ═══════════════════════════════
+function toggleFlow(){
+  const b=document.getElementById('flowBody'),t=document.getElementById('flowTog');
+  b.classList.toggle('open');t.textContent=b.classList.contains('open')?'Chiudi ↑':'Apri ↓';
+}
+function renderRsFlow(){
+  const saved=JSON.parse(localStorage.getItem(rsFlowKey())||'[]');
+  const ul=document.getElementById('rsSteps');ul.innerHTML='';
+  RS_STEPS.forEach((s,i)=>{
+    const done=saved[i]===true;
+    const li=document.createElement('li');li.className='rs-step'+(done?' done':'');
+    li.innerHTML=`<div class="rs-snum">${String(i+1).padStart(2,'0')}</div><div class="rs-scontent"><div class="rs-step-text">${s.text}</div><div class="rs-step-sub">${s.sub}</div><div class="rs-step-tool">${s.tool}</div></div><div class="rs-scheck"></div>`;
+    li.onclick=()=>{const arr=JSON.parse(localStorage.getItem(rsFlowKey())||'[]');arr[i]=!arr[i];localStorage.setItem(rsFlowKey(),JSON.stringify(arr));li.classList.toggle('done',arr[i]);};
+    ul.appendChild(li);
+  });
+}
+function resetFlow(){localStorage.removeItem(rsFlowKey());renderRsFlow();}
+
+// ═══════════════════════════════
+// PROGRESS
+// ═══════════════════════════════
+function renderProgress(){
+  const c=document.getElementById('progBars');c.innerHTML='';
+  const keys=Object.keys(PROJECTS).filter(k=>k!=='lib');let tot=0;
+  keys.forEach(k=>{
+    const proj=PROJECTS[k];const pct=parseInt(localStorage.getItem(progKey(k))||'0');tot+=pct;
+    const row=document.createElement('div');row.className='proj-row';
+    row.innerHTML=`<span class="proj-label">${proj.name}</span><div class="proj-track"><div class="proj-fill" style="width:${pct}%;background:${proj.color}"></div></div><span class="proj-pct" style="color:${proj.color}">${pct}%</span>`;
+    row.querySelector('.proj-track').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();localStorage.setItem(progKey(k),Math.round(((e.clientX-r.left)/r.width)*100));renderProgress();});
+    c.appendChild(row);
+  });
+  document.getElementById('avgPct').textContent=Math.round(tot/keys.length)+'%';
+}
+function resetProg(){if(!confirm('Reset avanzamento?'))return;Object.keys(PROJECTS).forEach(k=>localStorage.removeItem(progKey(k)));renderProgress();}
+
+// ═══════════════════════════════
+// TIMER
+// ═══════════════════════════════
+function updTimer(){const m=String(Math.floor(tSec/60)).padStart(2,'0'),s=String(tSec%60).padStart(2,'0');document.getElementById('timerDisp').textContent=`${m}:${s}`;}
+function toggleTimer(){
+  if(tRun){clearInterval(tInt);tRun=false;document.getElementById('timerBtn').textContent='Start';document.getElementById('timerBtn').classList.remove('active');}
+  else{tRun=true;document.getElementById('timerBtn').textContent='Pausa';document.getElementById('timerBtn').classList.add('active');
+    tInt=setInterval(()=>{tSec--;updTimer();if(tSec<=0){clearInterval(tInt);tRun=false;document.getElementById('timerBtn').textContent='Start';document.getElementById('timerBtn').classList.remove('active');if(Notification.permission==='granted')new Notification('✓ Sessione completata!',{body:'Ottimo lavoro, Marco.',icon:'./icon-192.png'});}},1000);}
+}
+function resetTimer(){clearInterval(tInt);tRun=false;tSec=tDur;updTimer();document.getElementById('timerBtn').textContent='Start';document.getElementById('timerBtn').classList.remove('active');}
+function setTimer(min){clearInterval(tInt);tRun=false;tDur=min*60;tSec=tDur;updTimer();document.getElementById('timerBtn').textContent='Start';document.getElementById('timerBtn').classList.remove('active');}
+
+// ═══════════════════════════════
+// SERVICE WORKER
+// ═══════════════════════════════
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').then(()=>console.log('SW registrato'));
+}
+
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+renderAll();updTimer();renderAlarm();initNotif();
+</script>
+</body>
+</html>

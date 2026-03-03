@@ -1,0 +1,25 @@
+{
+  "name": "MC // Production Hub",
+  "short_name": "ProductionHub",
+  "description": "RobotStudio — Piano giornaliero di produzione",
+  "start_url": "/hub/index.html",
+  "scope": "/hub/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#c8a96e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
